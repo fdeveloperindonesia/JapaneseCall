@@ -50,9 +50,9 @@ export async function subscribe({ uid, email, name, plan }) {
   return { amount, gopay: cfg.gopay };
 }
 
-export async function chat(messages, json) {
+export async function chat(messages, json, model) {
   const body = {
-    model: GROQ_MODEL,
+    model: model || GROQ_MODEL,
     messages: messages.slice(-30).map(m => ({
       role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user',
       content: String(m.content).slice(0, 4000)
@@ -67,6 +67,6 @@ export async function chat(messages, json) {
     body: JSON.stringify(body)
   });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data?.error?.message || 'Groq error');
+  if (!r.ok) throw new Error(`Groq ${r.status}: ${data?.error?.message || 'error'}`);
   return data.choices?.[0]?.message?.content || '';
 }

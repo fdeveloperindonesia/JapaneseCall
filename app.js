@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider, signInWithPopup
 } from './firebase.js';
 import { getConfig, getMe, startSession, subscribe, chat } from './backend.js';
+import { FALLBACK } from './fallback.js';
 
 /* ============================== util ============================== */
 const $ = s => document.querySelector(s);
@@ -155,6 +156,8 @@ function enterClass() {
   $('#youAvatar').textContent = myName()[0].toUpperCase();
   $('#stage').querySelectorAll('.slide').forEach(n => n.remove());
   $('#lobby').classList.remove('hide');
+  $('#count').textContent = 10;
+  { const bar = $('#lobbyBar'); bar.classList.remove('go'); void bar.offsetWidth; bar.classList.add('go'); }
   $('#caption').classList.remove('on');
   $('#senseiSvg').classList.add('hide'); $('#senseiWait').classList.remove('hide');
   $('#chatLog').innerHTML = ''; chatHist = [];
@@ -206,31 +209,51 @@ function speakJP(text) {
 }
 
 /* ---------- AI ---------- */
-const ai = (messages, json) => chat(messages, json);
+const ai = (messages, json, model) => chat(messages, json, model);
 function parseJ(t) {
   try { return JSON.parse(t); } catch { }
   const m = String(t).match(/\{[\s\S]*\}/);
   if (m) { try { return JSON.parse(m[0]); } catch { } }
   return null;
 }
+const shuffleQ = q => {
+  const correct = q.options[q.answer];
+  const opts = q.options.map(o => [Math.random(), o]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  return { ...q, options: opts, answer: opts.indexOf(correct) };
+};
 async function loadContent() {
   const L = LEVELS[level], seed = Math.floor(Math.random() * 100000);
   const sys = 'Kamu Sensei bahasa Jepang untuk pelajar Indonesia. Balas HANYA dengan JSON valid, tanpa teks lain.';
-  const p1 = `Variasi #${seed}. Buat 3 slide materi untuk level ${L.label} (fokus: ${L.focus}). Format: {"slides":[{"title":"judul slide","narasi":"1-2 kalimat Bahasa Indonesia yang Sensei ucapkan untuk menjelaskan slide","items":[{"jp":"teks Jepang","read":"romaji","id":"arti Indonesia"}]}]}. Tiap slide berisi 4 sampai 5 items.`;
-  const p2 = `Variasi #${seed}. Buat 10 soal pilihan ganda untuk level ${L.label} (fokus: ${L.focus}). Format: {"questions":[{"q":"pertanyaan","options":["A","B","C","D"],"answer":0,"explain":"penjelasan singkat Bahasa Indonesia"}]}. "answer" adalah indeks 0-3 jawaban benar; acak posisinya. Tepat 10 soal.`;
-  const run1 = async (p, tries = 2) => {
-    for (let i = 0; i < tries; i++) {
-      try { const j = parseJ(await ai([{ role: 'system', content: sys }, { role: 'user', content: p }], true)); if (j) return j; } catch (e) { if (i === tries - 1) throw e; }
+  const p1 = `Variasi #${seed}. Buat 3 slide materi untuk level ${L.label} (fokus: ${L.focus}). Format JSON: {"slides":[{"title":"judul slide","narasi":"1-2 kalimat Bahasa Indonesia yang Sensei ucapkan untuk menjelaskan slide","items":[{"jp":"teks Jepang","read":"romaji","id":"arti Indonesia"}]}]}. Tiap slide berisi 4 sampai 5 items.`;
+  const p2 = `Variasi #${seed}. Buat 10 soal pilihan ganda untuk level ${L.label} (fokus: ${L.focus}). Format JSON: {"questions":[{"q":"pertanyaan","options":["A","B","C","D"],"answer":0,"explain":"penjelasan singkat Bahasa Indonesia"}]}. "answer" adalah indeks 0-3 jawaban benar; acak posisinya. Tepat 10 soal.`;
+  let lastErr = '';
+  // coba beberapa kali: model utama (JSON mode) -> model cadangan -> model utama tanpa JSON mode
+  const tryAI = async (prompt, check) => {
+    const plans = [[undefined, true], ['llama-3.1-8b-instant', true], [undefined, false]];
+    for (const [model, json] of plans) {
+      try {
+        const j = parseJ(await ai([{ role: 'system', content: sys }, { role: 'user', content: prompt }], json, model));
+        const out = j && check(j);
+        if (out) return out;
+        lastErr = 'Format jawaban AI tidak sesuai';
+      } catch (e) { lastErr = e.message; if (/401|403|invalid api key|revoked/i.test(e.message)) break; }
+      await sleep(600);
     }
-    throw new Error('Format jawaban AI tidak valid');
+    return null;
   };
-  const [a, b] = await Promise.all([run1(p1), run1(p2)]);
-  const slides = (a.slides || []).filter(s => s && s.title && Array.isArray(s.items) && s.items.length).slice(0, 4);
-  const questions = (b.questions || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length >= 2).map(q => ({
-    q: String(q.q), options: q.options.slice(0, 4).map(String), answer: Math.min(Math.max(parseInt(q.answer) || 0, 0), q.options.length - 1), explain: String(q.explain || '')
-  })).slice(0, 10);
-  if (!slides.length || questions.length < 3) throw new Error('Materi dari AI belum lengkap');
-  return { slides, questions };
+  const slides = await tryAI(p1, j => { const s = (j.slides || []).filter(x => x && x.title && Array.isArray(x.items) && x.items.length).slice(0, 4); return s.length ? s : null; });
+  const questions = await tryAI(p2, j => {
+    const q = (j.questions || []).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
+      q: String(x.q), options: x.options.slice(0, 4).map(String), answer: Math.min(Math.max(parseInt(x.answer) || 0, 0), Math.min(x.options.length, 4) - 1), explain: String(x.explain || '')
+    })).slice(0, 10);
+    return q.length >= 5 ? q : null;
+  });
+  const fb = FALLBACK[level];
+  return {
+    slides: slides || fb.slides,
+    questions: questions || fb.questions.map(shuffleQ),
+    offline: (!slides || !questions) ? (lastErr || 'tidak diketahui') : ''
+  };
 }
 
 /* ---------- slide ---------- */
@@ -298,6 +321,7 @@ async function run(my) {
     return;
   }
   if (!alive()) return;
+  if (content.offline) toast('Sensei AI sedang offline (' + content.offline + '). Memakai materi cadangan.');
 
   /* --- slide materi --- */
   const total = content.slides.length;

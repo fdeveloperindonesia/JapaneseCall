@@ -212,3 +212,29 @@ a{color:var(--blue2)}
   .s-body{padding:14px}
   .plans{grid-template-columns:1fr}
 }
+
+/* ---------- intro: Sensei mengetik di laptop ---------- */
+.lobby{align-content:center;justify-items:center}
+.intro-title{font-size:clamp(22px,3.4vw,34px);font-weight:800;animation:introIn .8s ease both}
+@keyframes introIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.typing-scene{width:min(360px,78%);max-height:46vh;animation:introIn .9s .2s ease both}
+.lobby h2{font-size:clamp(16px,2.2vw,22px);margin-top:4px}
+.dots::after{content:"";animation:dots 1.4s steps(1) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.lbar{width:min(300px,70%);height:6px;border-radius:99px;background:#ffffff1c;overflow:hidden;margin:6px 0 2px}
+.lbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue2),#9a7bff)}
+.lbar i.go{animation:fillbar 10s linear forwards}
+@keyframes fillbar{to{width:100%}}
+.t-eyes{animation:teyes 4s infinite;transform-origin:160px 82px}
+@keyframes teyes{0%,90%,100%{transform:translateY(0)}93%,97%{transform:translateY(1.5px) scaleY(.6)}}
+.arm-l{animation:tapL .32s ease-in-out infinite alternate;transform-origin:96px 166px}
+.arm-r{animation:tapR .32s ease-in-out .16s infinite alternate;transform-origin:224px 166px}
+@keyframes tapL{from{transform:rotate(-4deg)}to{transform:rotate(5deg) translateY(2px)}}
+@keyframes tapR{from{transform:rotate(4deg)}to{transform:rotate(-5deg) translateY(2px)}}
+.logo-glow{animation:glow 1.6s ease-in-out infinite;transform-origin:160px 210px;transform-box:view-box}
+@keyframes glow{50%{opacity:.55;transform:scale(1.18)}}
+.k{opacity:0;animation:keyfloat 2.4s ease-out infinite}
+.k2{animation-delay:.6s}.k3{animation-delay:1.2s}.k4{animation-delay:1.8s}
+@keyframes keyfloat{0%{opacity:0;transform:translateY(14px)}20%{opacity:1}100%{opacity:0;transform:translateY(-42px)}}
+.bd{animation:bdot 1.2s infinite}.b2{animation-delay:.2s}.b3{animation-delay:.4s}
+@keyframes bdot{0%,100%{opacity:.25}50%{opacity:1}}

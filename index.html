@@ -110,9 +110,41 @@
     <div class="z-main">
       <div class="stage" id="stage">
         <div id="lobby" class="lobby">
-          <div class="ring"><b id="count">10</b></div>
-          <h2>Menunggu Sensei bergabung…</h2>
-          <p>Sensei akan masuk dalam beberapa detik</p>
+          <div class="intro-title">Tunggu sebentar<span class="dots"></span></div>
+          <svg class="typing-scene" viewBox="0 0 320 230" xmlns="http://www.w3.org/2000/svg" aria-label="Sensei sedang mengetik di laptop">
+            <ellipse cx="160" cy="214" rx="140" ry="10" fill="#000" opacity=".35"/>
+            <!-- badan -->
+            <path d="M62 200c0-52 44-76 98-76s98 24 98 76z" fill="#1d2a52"/>
+            <path d="M138 126l22 22 22-22" fill="#f3f3f7"/>
+            <rect x="148" y="104" width="24" height="24" rx="10" fill="#f2c4a0"/>
+            <!-- kepala -->
+            <ellipse cx="160" cy="76" rx="32" ry="35" fill="#f6cfae"/>
+            <path d="M126 70c-3-26 13-42 34-42s37 16 34 42c-7-12-17-17-34-17s-27 5-34 17z" fill="#16161d"/>
+            <path d="M128 72c4-7 9-10 14-10" stroke="#16161d" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <g class="t-eyes"><path d="M143 82q6 5 12 0M165 82q6 5 12 0" stroke="#16161d" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+            <path d="M139 70l14 3M181 70l-14 3" stroke="#16161d" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="141" cy="92" rx="5.5" ry="3.2" fill="#f2a08e" opacity=".55"/><ellipse cx="179" cy="92" rx="5.5" ry="3.2" fill="#f2a08e" opacity=".55"/>
+            <path d="M153 97q7 5 14 0" stroke="#8f2f3b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <!-- lengan & tangan mengetik -->
+            <g class="arm-l"><path d="M96 166l30 22" stroke="#1d2a52" stroke-width="20" stroke-linecap="round"/><circle cx="130" cy="190" r="10" fill="#f6cfae"/></g>
+            <g class="arm-r"><path d="M224 166l-30 22" stroke="#1d2a52" stroke-width="20" stroke-linecap="round"/><circle cx="190" cy="190" r="10" fill="#f6cfae"/></g>
+            <!-- laptop (punggung layar menghadap kita) -->
+            <rect x="82" y="186" width="156" height="46" rx="7" fill="#cfd2dc"/>
+            <rect x="82" y="186" width="156" height="6" rx="3" fill="#b9bdca"/>
+            <circle class="logo-glow" cx="160" cy="210" r="8" fill="#e8344a"/>
+            <rect x="70" y="228" width="180" height="6" rx="3" fill="#a9adbb"/>
+            <!-- huruf melayang -->
+            <g font-family="Noto Sans JP, sans-serif" font-weight="900" font-size="20" fill="#7fb0ff">
+              <text class="k k1" x="104" y="170">あ</text><text class="k k2" x="140" y="176">日</text>
+              <text class="k k3" x="178" y="172">文</text><text class="k k4" x="212" y="170">✎</text>
+            </g>
+            <!-- gelembung berpikir -->
+            <g class="bubble"><rect x="236" y="30" width="62" height="34" rx="17" fill="#fff"/><path d="M240 62l-8 12 20-8z" fill="#fff"/>
+              <circle class="bd b1" cx="254" cy="47" r="4" fill="#4b5a8c"/><circle class="bd b2" cx="267" cy="47" r="4" fill="#4b5a8c"/><circle class="bd b3" cx="280" cy="47" r="4" fill="#4b5a8c"/></g>
+          </svg>
+          <h2>Sensei sedang menyiapkan materi<span class="dots"></span></h2>
+          <div class="lbar"><i id="lobbyBar"></i></div>
+          <p>Sensei akan bergabung dalam <b id="count">10</b> detik</p>
         </div>
         <div id="caption" class="caption"></div>
         <div id="reacts" class="reacts"></div>
