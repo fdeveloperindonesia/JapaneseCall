@@ -1,0 +1,17 @@
+{
+  "name": "japanesecall",
+  "version": "1.0.0",
+  "description": "JapaneseCall - kelas bahasa Jepang bergaya Zoom dengan Sensei AI",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
