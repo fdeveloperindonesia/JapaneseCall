@@ -237,11 +237,11 @@ function enterClass(o) {
 }
 
 function stopClass() {
-  if (!S) { try { speechSynthesis.cancel(); } catch { } stopCam(); stopRec(); return; }
+  if (!S) { stopSpeech(); stopCam(); stopRec(); return; }
   const s = S; S = null; s.alive = false;
   clearInterval(clockT); clearInterval(s.hb);
   s.unsubs.forEach(u => { try { u(); } catch { } });
-  try { speechSynthesis.cancel(); } catch { }
+  stopSpeech();
   stopCam(); stopRec();
   $('#side').classList.add('hide');
   if (s.room) {
@@ -315,6 +315,84 @@ async function hostRun(my) {
 /* ---------- suara & teks Sensei ---------- */
 function setSpeaking(on) { sensei().classList.toggle('speaking', on); }
 function caption(t) { const c = $('#caption'); c.textContent = t; c.classList.toggle('on', !!t); }
+/* ---------- mesin suara: suara bawaan browser, cadangan suara online ---------- */
+let ttsTok = 0, ttsAudio = null, ttsKeep = null, ttsWarned = false;
+const voicesReady = new Promise(res => {
+  try {
+    const v = speechSynthesis.getVoices();
+    if (v.length) return res(v);
+    speechSynthesis.addEventListener('voiceschanged', () => res(speechSynthesis.getVoices()), { once: true });
+    setTimeout(() => res(speechSynthesis.getVoices()), 1500);
+  } catch { res([]); }
+});
+function stopSpeech() {
+  ttsTok++;
+  try { speechSynthesis.cancel(); } catch { }
+  try { ttsAudio?.pause(); } catch { } ttsAudio = null;
+  clearInterval(ttsKeep);
+}
+const normLang = l => String(l).toLowerCase().replace('_', '-');
+function pickVoice(voices, lang) {
+  const l = normLang(lang), base = l.slice(0, 2);
+  const ok = voices.filter(v => normLang(v.lang).startsWith(base));
+  return ok.find(v => normLang(v.lang) === l) || ok[0] || null;
+}
+function chunksOf(t) {
+  const parts = String(t).replace(/\s+/g, ' ').match(/[^.!?。！？]+[.!?。！？]?/g) || [String(t)];
+  const out = []; let cur = '';
+  for (const p of parts) { if ((cur + p).length > 170 && cur) { out.push(cur.trim()); cur = p; } else cur += p; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function synthOne(text, voice, lang, rate, tok) {
+  return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = lang;
+    u.rate = rate; speaking = u;
+    let done = false; const fin = e => { if (done) return; done = true; res(e); };
+    u.onend = () => fin('end'); u.onerror = e => fin(e.error || 'error');
+    setTimeout(() => fin('timeout'), 20000);
+    speechSynthesis.speak(u);
+  });
+}
+function onlineOne(text, lang2, tok) {
+  return new Promise((res, rej) => {
+    const a = new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + lang2 + '&q=' + encodeURIComponent(text));
+    ttsAudio = a;
+    a.onended = () => res(); a.onerror = () => rej(new Error('audio')); 
+    a.play().catch(rej);
+  });
+}
+async function ttsSpeak(text, lang = 'id-ID', rate = 0.98) {
+  stopSpeech();
+  const tok = ttsTok;
+  await sleep(80); // Chrome: jangan speak() tepat setelah cancel()
+  if (tok !== ttsTok) return;
+  const voices = await voicesReady;
+  const voice = pickVoice(voices, lang);
+  const parts = chunksOf(text);
+  let failed = 0;
+  if (voice || voices.length) {
+    // suara bawaan browser (suara default dipakai bila bahasa tidak punya suara khusus)
+    ttsKeep = setInterval(() => { try { speechSynthesis.resume(); } catch { } }, 4000);
+    for (const p of parts) {
+      if (tok !== ttsTok) return;
+      const r = await synthOne(p, voice, lang, rate, tok);
+      if (r !== 'end') failed++;
+    }
+    clearInterval(ttsKeep);
+    if (!failed || tok !== ttsTok) { if (!voice && !ttsWarned) { ttsWarned = true; toast('Perangkatmu belum punya suara bahasa ' + lang.slice(0, 2).toUpperCase() + '. Memakai suara default; pasang suara bahasa di pengaturan sistem untuk hasil terbaik.'); } return; }
+  }
+  // cadangan: suara online
+  try {
+    for (const p of parts) { if (tok !== ttsTok) return; await onlineOne(p, lang.slice(0, 2), tok); }
+  } catch {
+    if (!ttsWarned) { ttsWarned = true; toast('Suara Sensei tidak bisa diputar di browser ini. Coba Chrome/Edge terbaru dan pastikan volume menyala. Teks tetap tampil di layar.'); }
+  }
+}
+// buka kunci audio pada klik pertama (kebijakan autoplay browser)
+document.addEventListener('pointerdown', () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { } }, { once: true });
+
 function say(text, lang = 'id-ID', quiet = false) {
   caption(text);
   if (!quiet) addChat(botName(), text, 'sen');
@@ -322,27 +400,12 @@ function say(text, lang = 'id-ID', quiet = false) {
   return new Promise(res => {
     let done = false;
     const fin = () => { if (done) return; done = true; setSpeaking(false); res(); };
-    if (!soundOn || !('speechSynthesis' in window)) { setTimeout(fin, Math.min(6000, 900 + text.length * 45)); return; }
-    try {
-      speechSynthesis.cancel();
-      speaking = new SpeechSynthesisUtterance(text);
-      speaking.lang = lang; speaking.rate = 0.98;
-      const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').startsWith(lang.slice(0, 2)));
-      if (v) speaking.voice = v;
-      speaking.onend = speaking.onerror = fin;
-      speechSynthesis.speak(speaking);
-      setTimeout(fin, 25000);
-    } catch { setTimeout(fin, 1500); }
+    if (!soundOn) { setTimeout(fin, Math.min(6000, 900 + text.length * 45)); return; }
+    ttsSpeak(text, lang, 0.98).then(fin, fin);
+    setTimeout(fin, 45000);
   });
 }
-function speakJP(text) {
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 0.85;
-    const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('ja')); if (v) u.voice = v;
-    speaking = u; speechSynthesis.speak(u);
-  } catch { }
-}
+function speakJP(text) { ttsSpeak(text, 'ja-JP', 0.85).catch(() => { }); }
 
 /* ---------- AI: materi ---------- */
 function parseJ(t) {
@@ -453,7 +516,7 @@ function showSlide(i) {
     <div class="s-foot"><span class="hint">${S.isHost ? 'Klik kartu untuk mendengar pelafalan Jepang' : 'Klik kartu untuk mendengar pelafalan · host yang mengatur slide'}</span>
       <button class="btn dark sm" id="nextBtn" ${S.isHost ? '' : 'disabled'}>${S.isHost ? (last ? 'Mulai latihan soal' : 'Slide berikutnya') : 'Menunggu host…'}</button></div>`);
   el.querySelectorAll('.it').forEach(b => b.onclick = () => speakJP(b.dataset.jp));
-  if (S.isHost) el.querySelector('#nextBtn').onclick = () => { try { speechSynthesis.cancel(); } catch { } publish(last ? { phase: 'quiz' } : { idx: i + 1 }); };
+  if (S.isHost) el.querySelector('#nextBtn').onclick = () => { stopSpeech(); publish(last ? { phase: 'quiz' } : { idx: i + 1 }); };
   const tok = ++S.speakTok;
   (async () => {
     if (i === 0) { await say(`Konnichiwa, ${myName()}-san! Selamat datang di kelas JapaneseCall. Hari ini kita belajar level ${LEVELS[S.level].label}. Waktu kita ${LESSON_MINUTES} menit.`); }
@@ -468,7 +531,7 @@ async function showQuiz() {
   const qs = S.content.questions;
   S.ans = new Array(qs.length).fill(-1);
   S.speakTok++;
-  try { speechSynthesis.cancel(); } catch { }
+  stopSpeech();
   const my0 = S;
   if (S.level === 'pro' && S.content.oral?.length) {
     if (me.active) { await runOral(); if (S !== my0 || S.finished) return; }
@@ -580,7 +643,7 @@ async function finish(forced) {
   S.finished = true; S.speakTok++;
   try { orec?.stop(); } catch { } S.oralFin?.({ skip: true });
   const my = S, alive = () => S === my && my.alive;
-  try { speechSynthesis.cancel(); } catch { }
+  stopSpeech();
   const qs = S.content.questions;
   const ans = S.ans || new Array(qs.length).fill(-1);
   const ex = S.exEl;
@@ -644,7 +707,7 @@ $('#bSound').onclick = () => {
   soundOn = !soundOn;
   $('#bSound').classList.toggle('off', !soundOn);
   $('#bSound use').setAttribute('href', soundOn ? '#i-snd' : '#i-mute');
-  if (!soundOn) { try { speechSynthesis.cancel(); } catch { } }
+  if (!soundOn) { stopSpeech(); }
 };
 async function startCam() {
   try {
