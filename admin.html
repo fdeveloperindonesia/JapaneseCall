@@ -3,64 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin — JapaneseCall</title>
+<title>Admin · JapaneseCall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>
-  body{padding:0}
-  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
-  .card h2{font-size:18px;margin-bottom:12px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  label{display:block;font-size:13px;color:var(--mut);font-weight:600}
-  input{width:100%;margin-top:5px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#141416;outline:none}
-  input:focus{border-color:var(--blue2)}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
-  th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-  .st{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
-  .st.pending{background:#f5a52430;color:#ffd08a}.st.approved{background:#2bb67330;color:#7ee2b4}.st.rejected{background:#e0282830;color:#ff9a9a}
-  .row2{display:flex;gap:8px;flex-wrap:wrap}
-  .login{max-width:380px;margin:12vh auto}
-  .tbl{overflow:auto}
-</style>
 </head>
 <body>
 <div id="toast"></div>
-<div class="wrap">
-  <div class="topbar" style="position:static;border-radius:16px;margin-bottom:18px;border:1px solid var(--line)">
-    <div class="brand"><span class="logo">J</span> JapaneseCall · Admin</div>
-    <div class="top-actions"><a class="btn ghost sm" href="/">← Ke aplikasi</a><button id="out" class="btn ghost sm hide">Keluar</button></div>
-  </div>
+<header class="bar">
+  <div class="brand"><span class="logo">話</span> JapaneseCall <span class="tag" style="margin-left:6px">Admin</span></div>
+  <div class="acts"><a class="link" href="index.html">Ke aplikasi</a><button id="out" class="link hide">Keluar</button></div>
+</header>
 
+<div class="adm">
   <div id="loginBox" class="card login">
-    <h2>🔐 Login admin</h2>
-    <form id="lf"><label>Password admin<input id="pw" type="password" autofocus></label>
-      <p id="le" class="err" style="margin-top:8px"></p>
+    <h2>Login admin</h2>
+    <p class="sub">Masukkan password admin.</p>
+    <form id="lf"><label>Password<input id="pw" type="password" autofocus></label>
+      <p id="le" class="err"></p>
       <button class="btn primary wide">Masuk</button></form>
   </div>
 
   <div id="panel" class="hide">
-    <div class="card">
-      <h2>💰 Harga &amp; nomor GoPay</h2>
-      <div class="grid">
-        <label>Harga bulanan (Rp)<input id="pm" type="number" min="1000"></label>
-        <label>Harga tahunan (Rp)<input id="py" type="number" min="1000"></label>
-        <label>Nomor GoPay penerima<input id="gp"></label>
-        <label>Jatah sesi gratis / hari<input id="fd" type="number" min="1"></label>
-      </div>
-      <div style="margin-top:14px"><button id="saveSet" class="btn primary">Simpan pengaturan</button></div>
+    <div class="stats">
+      <div><b id="sPend">0</b><span>menunggu persetujuan</span></div>
+      <div><b id="sActive">0</b><span>pelanggan aktif</span></div>
+      <div><b id="sRev">Rp0</b><span>total disetujui</span></div>
     </div>
 
     <div class="card">
-      <h2>📥 Permintaan langganan</h2>
+      <h2>Harga &amp; pembayaran</h2>
+      <p class="sub">Nominal paket, nomor GoPay penjual, dan jatah sesi gratis per hari.</p>
+      <div class="grid">
+        <label class="fld">Harga bulanan (Rp)<input id="pm" type="number" min="1000"></label>
+        <label class="fld">Harga tahunan (Rp)<input id="py" type="number" min="1000"></label>
+        <label class="fld">Nomor GoPay penjual<input id="gp"></label>
+        <label class="fld">Jatah sesi gratis / hari<input id="fd" type="number" min="1"></label>
+      </div>
+      <div style="margin-top:18px"><button id="saveSet" class="btn primary">Simpan harga &amp; pembayaran</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Bot Sensei</h2>
+      <p class="sub">Atur kepribadian dan cara menjawab Sensei di chat kelas. Pembuatan materi dan soal tidak terpengaruh, jadi kelas tetap stabil.</p>
+      <div class="grid">
+        <label class="fld">Nama bot<input id="bn" maxlength="20"></label>
+        <label class="fld">Model Groq<input id="bm" list="models"><datalist id="models"><option value="llama-3.3-70b-versatile"><option value="llama-3.1-8b-instant"></datalist>
+          <small>70b lebih pintar, 8b lebih cepat dan hemat limit.</small></label>
+        <label class="fld">Gaya jawaban<select id="bs"><option value="singkat">Singkat</option><option value="normal">Normal</option><option value="detail">Detail dengan contoh</option></select></label>
+        <label class="fld">Panjang maksimal jawaban (token)<input id="bt" type="number" min="100" max="2000" step="50"></label>
+        <label class="fld full">Kreativitas: <b id="bvO">0.7</b>
+          <input id="bv" type="range" min="0" max="1.2" step="0.1" style="border:0;padding:0"><small>Rendah = konsisten dan lurus. Tinggi = lebih bervariasi.</small></label>
+        <label class="fld full">Instruksi tambahan untuk Sensei
+          <textarea id="bp" placeholder="Contoh: Selalu sapa murid dengan akhiran -san. Jika murid salah, koreksi dengan lembut dan beri satu contoh kalimat."></textarea></label>
+      </div>
+      <div class="row2" style="margin-top:18px">
+        <button id="saveBot" class="btn primary">Simpan pengaturan bot</button>
+        <button id="resetBot" class="btn ghost">Kembalikan bawaan</button>
+      </div>
+      <div class="test">
+        <label class="fld" style="margin:0">Uji Sensei dengan pengaturan di atas (belum perlu disimpan)
+          <input id="tq" placeholder="mis. Apa beda は dan が?"></label>
+        <button id="tbtn" class="btn dark sm" style="margin-top:10px">Kirim ke Sensei</button>
+        <div id="tout" class="out"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Permintaan langganan</h2>
+      <p class="sub">Cocokkan nominal (termasuk 3 digit kode unik) dengan mutasi GoPay, lalu setujui.</p>
       <div class="tbl"><table>
-        <thead><tr><th>Waktu</th><th>Nama / Email</th><th>Paket</th><th>Nominal transfer</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Waktu</th><th>Nama / Email</th><th>Paket</th><th>Nominal</th><th>Status</th><th></th></tr></thead>
         <tbody id="reqs"></tbody></table></div>
       <p id="noReq" class="mut hide" style="padding:12px 0">Belum ada permintaan.</p>
     </div>
 
     <div class="card">
-      <h2>⭐ Pelanggan aktif</h2>
+      <h2>Pelanggan aktif</h2>
       <div class="tbl"><table>
         <thead><tr><th>Nama</th><th>Email</th><th>Paket</th><th>Berlaku sampai</th></tr></thead>
         <tbody id="subs"></tbody></table></div>
@@ -72,33 +92,61 @@
 <script type="module">
 import { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged,
   doc, setDoc, updateDoc, collection, getDocs } from './firebase.js';
-import { ADMIN_EMAIL, ADMIN_PASSWORD, DEFAULTS, FREE_PER_DAY } from './config.js';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, DEFAULTS, FREE_PER_DAY, BOT_DEFAULTS } from './config.js';
+import { getConfig, setBot, chat } from './backend.js';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3500)}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4200)}
 function lock(){$('#loginBox').classList.remove('hide');$('#panel').classList.add('hide');$('#out').classList.add('hide')}
+const rangeOut=()=>{$('#bvO').textContent=$('#bv').value};
+$('#bv').oninput=rangeOut;
+
+function fillBot(b){
+  $('#bn').value=b.name;$('#bm').value=b.model;$('#bs').value=b.style;$('#bt').value=b.maxTokens;
+  $('#bv').value=b.temperature;$('#bp').value=b.persona||'';rangeOut();
+}
+const readBot=()=>({
+  name:$('#bn').value.trim()||BOT_DEFAULTS.name,
+  model:$('#bm').value.trim()||BOT_DEFAULTS.model,
+  style:$('#bs').value,
+  maxTokens:Math.min(2000,Math.max(100,Math.round(Number($('#bt').value))||BOT_DEFAULTS.maxTokens)),
+  temperature:Number($('#bv').value),
+  persona:$('#bp').value.trim().slice(0,1200)
+});
+
 let reqCache=[];
 async function load(){
+  $('#loginBox').classList.add('hide');$('#panel').classList.remove('hide');$('#out').classList.remove('hide');
+  // 1) pengaturan
   try{
-    $('#loginBox').classList.add('hide');$('#panel').classList.remove('hide');$('#out').classList.remove('hide');
-    const set=await (await import('./backend.js')).getConfig();
+    const set=await getConfig();
     $('#pm').value=set.prices.monthly;$('#py').value=set.prices.yearly;$('#gp').value=set.gopay;$('#fd').value=set.freeDaily;
+    fillBot(set.bot);
+  }catch(e){toast('Gagal memuat pengaturan: '+e.message)}
+  // 2) permintaan & pelanggan (dipisah supaya satu gagal tidak mematikan yang lain)
+  try{
     const rs=await getDocs(collection(db,'requests'));
     reqCache=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
     $('#reqs').innerHTML=reqCache.map(r=>`<tr>
       <td>${fmt(r.createdAt)}</td><td><b>${esc(r.name||'-')}</b><br><span class="mut">${esc(r.email)}</span></td>
       <td>${r.plan==='yearly'?'Tahunan':'Bulanan'}</td><td><b>${rp(r.amount)}</b></td>
-      <td><span class="st ${r.status}">${r.status}</span></td>
-      <td>${r.status==='pending'?`<div class="row2"><button class="btn primary sm" data-a="approved" data-id="${r.id}">Setujui</button><button class="btn ghost sm" data-a="rejected" data-id="${r.id}">Tolak</button></div>`:''}</td></tr>`).join('');
+      <td><span class="st ${esc(r.status)}">${esc(r.status)}</span></td>
+      <td>${r.status==='pending'?`<div class="row2"><button class="btn primary sm" data-a="approved" data-id="${esc(r.id)}">Setujui</button><button class="btn ghost sm" data-a="rejected" data-id="${esc(r.id)}">Tolak</button></div>`:''}</td></tr>`).join('');
     $('#noReq').classList.toggle('hide',reqCache.length>0);
+    $('#sPend').textContent=reqCache.filter(r=>r.status==='pending').length;
+    $('#sRev').textContent=rp(reqCache.filter(r=>r.status==='approved').reduce((n,r)=>n+(r.amount||0),0));
+  }catch(e){toast('Gagal memuat permintaan: '+e.message+' — pasang Firestore Rules terbaru.')}
+  try{
     const ss=await getDocs(collection(db,'subs'));
-    const subs=ss.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>b.until-a.until);
+    const subs=ss.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>(b.until||0)-(a.until||0));
     $('#subs').innerHTML=subs.map(s=>`<tr><td>${esc(s.name||'-')}</td><td>${esc(s.email||'')}</td><td>${s.plan==='yearly'?'Tahunan':'Bulanan'}</td><td>${new Date(s.until).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}${s.until<Date.now()?' <span class="st rejected">habis</span>':''}</td></tr>`).join('');
     $('#noSub').classList.toggle('hide',subs.length>0);
-  }catch(e){toast('Gagal memuat: '+e.message+' — pastikan Firestore sudah dibuat & rules dipasang.')}
+    $('#sActive').textContent=subs.filter(s=>s.until>Date.now()).length;
+  }catch(e){toast('Gagal memuat pelanggan: '+e.message)}
 }
+
 $('#lf').onsubmit=async e=>{
   e.preventDefault();$('#le').textContent='';
   const pw=$('#pw').value;
@@ -113,24 +161,40 @@ $('#lf').onsubmit=async e=>{
   }catch(err){
     $('#le').textContent = err.code==='auth/operation-not-allowed' ? 'Aktifkan Email/Password di Firebase Console (Authentication).'
       : err.code==='auth/unauthorized-domain' ? 'Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.'
+      : err.code==='auth/network-request-failed' ? 'Koneksi internet bermasalah.'
       : 'Password salah.';
   }
 };
 onAuthStateChanged(auth,u=>{ if(u&&u.email===ADMIN_EMAIL) load(); else lock(); });
 $('#out').onclick=()=>signOut(auth);
+
 $('#saveSet').onclick=async()=>{
   try{
     await setDoc(doc(db,'settings','main'),{
       prices:{monthly:Math.round(Number($('#pm').value))||DEFAULTS.prices.monthly, yearly:Math.round(Number($('#py').value))||DEFAULTS.prices.yearly},
       gopay:$('#gp').value.trim()||DEFAULTS.gopay,
-      freeDaily:Number($('#fd').value)>0?Number($('#fd').value):FREE_PER_DAY
-    });
-    toast('Pengaturan tersimpan');
-  }catch(e){toast(e.message)}
+      freeDaily:Number($('#fd').value)>0?Math.round(Number($('#fd').value)):FREE_PER_DAY
+    },{merge:true});
+    toast('Harga & pembayaran tersimpan');
+  }catch(e){toast('Gagal menyimpan: '+e.message)}
+};
+$('#saveBot').onclick=async()=>{
+  try{ await setDoc(doc(db,'settings','main'),{bot:readBot()},{merge:true}); toast('Pengaturan bot Sensei tersimpan'); }
+  catch(e){toast('Gagal menyimpan: '+e.message)}
+};
+$('#resetBot').onclick=()=>{ fillBot(BOT_DEFAULTS); toast('Nilai bawaan dimuat. Klik Simpan untuk menerapkan.'); };
+$('#tbtn').onclick=async()=>{
+  const q=$('#tq').value.trim(); if(!q) return;
+  const b=readBot(); setBot(b); $('#tout').textContent='Sensei sedang berpikir…';
+  try{
+    const out=await chat([{role:'system',content:`Kamu ${b.name}, guru bahasa Jepang yang ramah. Jawab dalam Bahasa Indonesia.`},{role:'user',content:q}]);
+    $('#tout').textContent=out;
+  }catch(e){$('#tout').textContent='Gagal: '+e.message}
 };
 $('#reqs').onclick=async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const r=reqCache.find(x=>x.id===b.dataset.id);if(!r)return;
+  b.disabled=true;
   try{
     if(b.dataset.a==='approved'){
       const subs=await getDocs(collection(db,'subs'));
@@ -140,7 +204,7 @@ $('#reqs').onclick=async e=>{
     }
     await updateDoc(doc(db,'requests',r.id),{status:b.dataset.a,decidedAt:Date.now()});
     toast(b.dataset.a==='approved'?'Langganan diaktifkan':'Permintaan ditolak');load();
-  }catch(err){toast(err.message)}
+  }catch(err){toast(err.message);b.disabled=false}
 };
 </script>
 </body>

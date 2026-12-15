@@ -5,7 +5,7 @@ import {
   GoogleAuthProvider, signInWithPopup
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs
+  getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, getDocs, onSnapshot, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -31,5 +31,5 @@ export {
   onAuthStateChanged, signOut, updateProfile,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   GoogleAuthProvider, signInWithPopup,
-  doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, getDocs
+  doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, query, where, getDocs, onSnapshot, orderBy, limit
 };

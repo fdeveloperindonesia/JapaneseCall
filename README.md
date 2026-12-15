@@ -15,8 +15,16 @@ Firebase Console → proyek `f-education-139c4`:
 
 ## Halaman
 - `/` — login, dashboard, kelas Sensei
-- `/admin.html` — atur harga, nomor GoPay, jatah gratis, dan setujui langganan
+- `/admin.html` — atur harga, nomor GoPay, jatah gratis, bot Sensei, dan setujui langganan
 
 ## Catatan keamanan
 - Key Groq ada di `config.js` sehingga terlihat publik. Kalau disalahgunakan/di-revoke, buat key baru, atau pindahkan pemanggilan Groq ke proxy (mis. Cloudflare Worker).
 - Jatah sesi gratis dicek di sisi browser, jadi bisa diakali oleh pengguna yang paham teknis. Hak langganan/admin dilindungi Firestore Rules.
+
+## Belajar bareng (kode ruang)
+- Di dashboard: **Buat ruang** menghasilkan kode acak 6 karakter (mis. `K7M-4QX`). Teman memasukkan kode itu di kolom **Gabung**.
+- Slide, soal, dan timer 10 menit disinkronkan. Chat ruang bersama; awali pesan dengan `@sensei` untuk bertanya ke Sensei.
+- **Wajib:** tempel ulang `firestore.rules` terbaru di Firebase Console → Firestore → Rules → Publish (ada aturan baru untuk `rooms`).
+
+## Durasi
+Satu sesi 10 menit sejak Sensei bergabung (`LESSON_MINUTES` di `config.js`).

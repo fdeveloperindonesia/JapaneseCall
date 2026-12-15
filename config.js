@@ -15,3 +15,16 @@ export const DEFAULTS = {
 // Akun admin (dibuat otomatis saat pertama kali login di /admin.html dengan password di bawah)
 export const ADMIN_EMAIL = 'admin@japanesecall.app';
 export const ADMIN_PASSWORD = 'admin2026';
+
+// Durasi satu sesi belajar (menit) — dihitung sejak Sensei bergabung
+export const LESSON_MINUTES = 10;
+
+// Pengaturan awal bot Sensei (bisa diubah admin di /admin.html)
+export const BOT_DEFAULTS = {
+  name: 'Sensei',
+  model: GROQ_MODEL,
+  temperature: 0.7,
+  maxTokens: 500,
+  style: 'normal',   // singkat | normal | detail
+  persona: ''        // instruksi tambahan dari admin
+};

@@ -6,7 +6,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email == 'admin@japanesecall.app';
     }
 
-    // harga & nomor GoPay: semua boleh baca, hanya admin yang boleh ubah
+    // harga, nomor GoPay, pengaturan bot Sensei: semua boleh baca, hanya admin yang boleh ubah
     match /settings/{id} {
       allow read: if true;
       allow write: if isAdmin();
@@ -21,7 +21,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // status langganan: user hanya baca miliknya, admin yang menulis
+    // status langganan
     match /subs/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
@@ -30,6 +30,22 @@ service cloud.firestore {
     // jatah sesi gratis harian
     match /usage/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // BELAJAR BARENG: ruang dibuka dengan kode acak.
+    // 'get' saja (bukan 'list') -> ruang tidak bisa dicari-cari, harus tahu kodenya.
+    match /rooms/{code} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.host == request.auth.uid;
+      allow update: if request.auth != null && resource.data.host == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && request.auth.uid == uid;
+      }
+      match /msgs/{id} {
+        allow read, create: if request.auth != null;
+      }
     }
   }
 }

@@ -5,30 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JapaneseCall — Belajar bahasa Jepang bareng Sensei</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></symbol>
+  <symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l4 6M21 9l-4 6"/></symbol>
+  <symbol id="i-ppl" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5A6 6 0 0 1 21 20"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14a4.5 4.5 0 0 0 8 0M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></symbol>
+</defs></svg>
 <div id="toast"></div>
 
 <!-- ===================== LOGIN ===================== -->
 <section id="auth" class="screen active">
-  <div class="auth-wrap">
-    <div class="auth-hero">
-      <div class="brand"><span class="logo">J</span> JapaneseCall</div>
-      <h1>Kelas bahasa Jepang,<br>rasa <span>video call</span>.</h1>
-      <p>Gabung ke ruang kelas, Sensei menyapa kamu dengan namamu, menampilkan slide materi, lalu memberi 10 soal latihan dan langsung mengoreksinya.</p>
-      <div class="mock">
-        <div class="mock-tile t1"><div class="mini-sensei">先</div><b>Sensei</b></div>
-        <div class="mock-tile t2"><div class="mini-you">K</div><b>Kamu</b></div>
-        <div class="mock-slide">こんにちは<small>Konnichiwa — Halo</small></div>
+  <div class="auth">
+    <div class="auth-art">
+      <div class="brand"><span class="logo">話</span> JapaneseCall</div>
+      <div class="vert">日本語<span>の</span>教室</div>
+      <div>
+        <h1>Belajar bahasa Jepang, <em>tatap muka</em> dengan Sensei.</h1>
+        <p>Masuk ke ruang kelas, Sensei menyapamu dengan namamu, menjelaskan lewat slide, lalu memberi sepuluh soal dan mengoreksinya saat itu juga. Mau ramai-ramai? Buat ruang, bagikan kodenya.</p>
+        <div class="auth-notes"><div><b>10 menit</b>per sesi</div><div><b>3 level</b>pemula, standar, pro</div><div><b>Kode ruang</b>belajar bareng teman</div></div>
       </div>
     </div>
-    <div class="auth-card">
-      <div class="tabs">
-        <button id="tabLogin" class="on">Masuk</button>
-        <button id="tabReg">Daftar</button>
-      </div>
+    <div class="auth-form">
+      <div class="tabs"><button id="tabLogin" class="on">Masuk</button><button id="tabReg">Daftar</button></div>
       <form id="authForm" autocomplete="on">
         <label id="lblName" class="hide">Username (nama panggilanmu)
           <input id="inName" type="text" maxlength="24" placeholder="mis. Budi">
@@ -42,68 +49,74 @@
         <p id="authErr" class="err"></p>
         <button id="btnAuth" class="btn primary wide" type="submit">Masuk</button>
       </form>
-      <div class="or"><span>atau</span></div>
-      <button id="btnGoogle" class="btn ghost wide">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.5-4.1 6.9-10.2 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-        Lanjut dengan Google
-      </button>
+      <div class="or">atau</div>
+      <button id="btnGoogle" class="btn ghost wide"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.5-4.1 6.9-10.2 6.9-17.6z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Lanjut dengan Google</button>
     </div>
   </div>
 </section>
 
 <!-- ===================== DASHBOARD ===================== -->
 <section id="dash" class="screen">
-  <header class="topbar">
-    <div class="brand"><span class="logo">J</span> JapaneseCall</div>
-    <div class="top-actions">
-      <span id="planBadge" class="badge">Gratis</span>
-      <button id="btnSub" class="btn ghost sm">⭐ Langganan</button>
-      <button id="btnLogout" class="btn ghost sm">Keluar</button>
+  <header class="bar">
+    <div class="brand"><span class="logo">話</span> JapaneseCall</div>
+    <div class="acts">
+      <span id="planBadge" class="tag">Gratis</span>
+      <button id="btnSub" class="link">Langganan</button>
+      <button id="btnLogout" class="link">Keluar</button>
     </div>
   </header>
-  <main class="dash">
-    <div class="welcome">
-      <p class="hello">こんにちは 👋</p>
-      <h1>Halo, <span id="uname">kamu</span>!</h1>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="kicker">こんにちは</p>
+        <h1>Halo, <em id="uname">kamu</em>.</h1>
+      </div>
       <p id="sessInfo" class="mut"></p>
     </div>
 
-    <h2>Pilih levelmu</h2>
-    <div class="levels" id="levels">
-      <button class="lv on" data-level="pemula">
-        <i>🌱</i><b>Pemula</b><span>Belajar dari <u>0</u>: hiragana, salam, perkenalan, angka.</span>
-      </button>
-      <button class="lv" data-level="standar">
-        <i>💬</i><b>Standar</b><span><u>Kaiwa</u> (percakapan) dan <u>kosakata</u> sehari-hari.</span>
-      </button>
-      <button class="lv" data-level="pro">
-        <i>🈴</i><b>Pro</b><span><u>Kanji</u> beserta bacaan dan contoh kalimat.</span>
-        <em id="proLock">🔒 Premium</em>
-      </button>
-    </div>
+    <section class="block">
+      <h2><span class="no">01</span> Pilih level</h2>
+      <ol class="levels" id="levels">
+        <li><button class="lv on" data-level="pemula"><span class="k">あ</span><span><b>Pemula</b><span class="d">Dari nol: hiragana, salam, perkenalan, angka.</span></span><span class="rad"></span></button></li>
+        <li><button class="lv" data-level="standar"><span class="k">話</span><span><b>Standar</b><span class="d">Kaiwa (percakapan) dan kosakata sehari-hari.</span></span><span class="rad"></span></button></li>
+        <li><button class="lv" data-level="pro"><span class="k">漢</span><span><b>Pro</b><span class="d">Kanji lengkap dengan bacaan dan contoh kalimat.</span><em id="proLock" class="lock" style="font-style:normal">Khusus premium</em></span><span class="rad"></span></button></li>
+      </ol>
+    </section>
 
-    <div class="cta">
-      <button id="btnStart" class="btn primary big">▶ Mulai belajar</button>
-      <p class="mut">Sensei akan bergabung 10 detik setelah kamu masuk ruangan.</p>
-    </div>
+    <section class="block">
+      <h2><span class="no">02</span> Mulai kelas</h2>
+      <div class="duo">
+        <div>
+          <h3>Belajar sendiri</h3>
+          <p>Sensei bergabung 10 detik setelah kamu masuk. Satu sesi berlangsung 10 menit.</p>
+          <button id="btnStart" class="btn primary big">Masuk kelas</button>
+        </div>
+        <div>
+          <h3>Belajar bareng</h3>
+          <p>Buat ruang lalu bagikan kodenya ke teman, atau masukkan kode dari temanmu.</p>
+          <button id="btnRoomNew" class="btn dark wide" style="margin-bottom:12px">Buat ruang &amp; dapatkan kode</button>
+          <div class="codeIn"><input id="roomCode" maxlength="7" placeholder="ABC-123" autocomplete="off" spellcheck="false"><button id="btnRoomJoin" class="btn ghost">Gabung</button></div>
+        </div>
+      </div>
+    </section>
 
     <div class="promo">
-      <div>
-        <h3>⭐ Belajar tanpa batas</h3>
-        <p class="mut">Langganan untuk membuka level Pro dan sesi tanpa batas setiap hari.</p>
-      </div>
+      <div><h3>Belajar tanpa batas</h3><p>Langganan untuk level Pro dan sesi tanpa batas setiap hari.</p></div>
       <button id="btnSub2" class="btn primary">Lihat paket</button>
     </div>
-    <p class="foot"><a href="/admin.html">Halaman admin</a></p>
+    <p class="foot"><a href="admin.html">Halaman admin</a></p>
   </main>
 </section>
 
-<!-- ===================== KELAS (gaya Zoom) ===================== -->
+<!-- ===================== KELAS ===================== -->
 <section id="class" class="screen">
   <div class="z-top">
-    <div class="z-left"><span class="shield">🛡️</span><b>JapaneseCall</b><span class="enc">🔒</span></div>
+    <div class="z-left"><span class="logo">話</span><span>JapaneseCall</span></div>
     <div class="z-title" id="clsTitle">Kelas Sensei</div>
-    <div class="z-right"><span class="rec"><i></i><b id="clock">00:00</b></span></div>
+    <div class="z-right">
+      <span id="roomChip" class="chip room hide" title="Klik untuk menyalin kode">KODE <b id="roomChipCode">—</b></span>
+      <span class="timer" id="timerBox"><i></i><b id="clock">10:00</b></span>
+    </div>
   </div>
 
   <div class="z-body">
@@ -144,13 +157,12 @@
           </svg>
           <h2>Sensei sedang menyiapkan materi<span class="dots"></span></h2>
           <div class="lbar"><i id="lobbyBar"></i></div>
-          <p>Sensei akan bergabung dalam <b id="count">10</b> detik</p>
+          <p>Sensei bergabung dalam <b id="count">10</b> detik</p>
         </div>
         <div id="caption" class="caption"></div>
         <div id="reacts" class="reacts"></div>
       </div>
-
-      <div class="strip">
+      <div class="strip" id="strip">
         <div class="tile" id="tileSensei">
           <div class="empty" id="senseiWait">Sensei belum bergabung</div>
           <svg id="senseiSvg" class="sensei hide" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
@@ -168,12 +180,12 @@
             <ellipse cx="43" cy="64" rx="5" ry="3" fill="#f2a08e" opacity=".55"/><ellipse cx="77" cy="64" rx="5" ry="3" fill="#f2a08e" opacity=".55"/>
             <ellipse class="mouth" cx="60" cy="68" rx="6" ry="3.4" fill="#8f2f3b"/>
           </svg>
-          <div class="nm"><span id="senseiMic">🎙️</span> Sensei 先生</div>
+          <div class="nm">Sensei 先生</div>
         </div>
         <div class="tile" id="tileYou">
           <video id="cam" class="hide" autoplay muted playsinline></video>
           <div class="avatar" id="youAvatar">K</div>
-          <div class="nm">🎙️ <span id="youName">Kamu</span> (Kamu)</div>
+          <div class="nm"><span id="youName">Kamu</span> (Kamu)</div>
         </div>
       </div>
     </div>
@@ -197,14 +209,14 @@
 
   <div class="z-bar">
     <div class="bar-group">
-      <button class="tb" id="bMic"><i>🎤</i><span>Bicara</span></button>
-      <button class="tb" id="bCam"><i>📷</i><span>Mulai video</span></button>
-      <button class="tb" id="bSound"><i>🔊</i><span>Suara Sensei</span></button>
+      <button class="tb" id="bMic"><svg class="ic"><use href="#i-mic"/></svg><span>Bicara</span></button>
+      <button class="tb" id="bCam"><svg class="ic"><use href="#i-cam"/></svg><span>Mulai video</span></button>
+      <button class="tb" id="bSound"><svg class="ic"><use href="#i-snd"/></svg><span>Suara Sensei</span></button>
     </div>
     <div class="bar-group">
-      <button class="tb" id="bPeople"><i>👥</i><span>Peserta</span></button>
-      <button class="tb" id="bChat"><i>💬</i><span>Chat</span></button>
-      <button class="tb" id="bReact"><i>👍</i><span>Reaksi</span></button>
+      <button class="tb" id="bPeople"><svg class="ic"><use href="#i-ppl"/></svg><span>Peserta</span></button>
+      <button class="tb" id="bChat"><svg class="ic"><use href="#i-chat"/></svg><span>Chat</span></button>
+      <button class="tb" id="bReact"><svg class="ic"><use href="#i-smile"/></svg><span>Reaksi</span></button>
     </div>
     <div class="bar-group"><button class="tb end" id="bEnd">Akhiri</button></div>
   </div>
@@ -214,7 +226,7 @@
 <div id="subModal" class="modal hide">
   <div class="modal-card">
     <button class="x" id="subClose">✕</button>
-    <h2>⭐ Langganan JapaneseCall</h2>
+    <h2>Langganan JapaneseCall</h2>
     <div id="subStep1">
       <p class="mut">Buka level Pro (kanji) dan belajar tanpa batas harian.</p>
       <div class="plans">
@@ -226,10 +238,10 @@
       <p>Transfer <b>tepat</b> sejumlah ini ke <b>GoPay</b>:</p>
       <div class="pay"><small>Nominal</small><strong id="payAmount">—</strong></div>
       <div class="pay"><small>Nomor GoPay</small><strong id="payNum">—</strong><button class="btn ghost sm" id="copyNum">Salin</button></div>
-      <p class="mut">3 digit terakhir adalah kode unik agar admin mudah mencocokkan pembayaranmu. Setelah transfer, tunggu admin mengaktifkan langgananmu (biasanya cepat).</p>
+      <p class="mut" style="margin:12px 0 16px;font-size:14px">Tiga digit terakhir adalah kode unik supaya admin mudah mencocokkan pembayaranmu. Setelah transfer, tunggu admin mengaktifkan langgananmu.</p>
       <button class="btn primary wide" id="subDone">Saya sudah transfer</button>
     </div>
-    <p id="subPending" class="pending hide">⏳ Permintaan langgananmu sedang menunggu konfirmasi admin.</p>
+    <p id="subPending" class="pending hide">Permintaan langgananmu sedang menunggu konfirmasi admin.</p>
   </div>
 </div>
 
@@ -237,7 +249,7 @@
 <div id="endModal" class="modal hide">
   <div class="modal-card small">
     <h3>Akhiri kelas?</h3>
-    <p class="mut">Sesi latihan saat ini akan berhenti.</p>
+    <p class="mut" id="endTxt">Sesi latihan saat ini akan berhenti.</p>
     <div class="row">
       <button class="btn ghost" id="endNo">Batal</button>
       <button class="btn danger" id="endYes">Akhiri kelas</button>
