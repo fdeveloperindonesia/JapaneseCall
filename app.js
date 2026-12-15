@@ -104,7 +104,7 @@ async function refreshDash() {
   } else { b.textContent = 'Gratis'; b.classList.remove('pro'); }
   $('#sessInfo').textContent = me.active
     ? 'Langgananmu aktif: belajar sepuasnya, semua level terbuka.'
-    : `Akun gratis: ${cfg.freeDaily} sesi per hari untuk level Pemula dan Standar. Level Pro khusus premium.`;
+    : 'Level Pemula dan Standar gratis tanpa batas. Level Pro (kanji + latihan lisan dengan suara) khusus premium.';
   $('#proLock').classList.toggle('hide', me.active);
   $('#btnSub').textContent = me.active ? 'Perpanjang' : 'Langganan';
 }
@@ -144,7 +144,7 @@ async function gate() {
   let r;
   try { r = await startSession(user.uid, level, me.active, cfg.freeDaily); } catch (e) { toast(e.message); return false; }
   if (!r.ok) {
-    toast(r.reason === 'limit' ? `Jatah gratis ${r.freeDaily} sesi hari ini sudah habis. Langganan untuk tanpa batas.` : 'Level Pro khusus pelanggan premium.');
+    toast('Level Pro khusus pelanggan premium.');
     openSub(); return false;
   }
   return true;
@@ -309,7 +309,7 @@ async function hostRun(my) {
   if (!alive()) return;
   if (content.offline) toast(botName() + ' AI sedang offline (' + content.offline + '). Memakai materi cadangan.');
   S.content = content;
-  await publish({ content: JSON.stringify({ slides: content.slides, questions: content.questions }), phase: 'slides', idx: 0, endsAt: Date.now() + LESSON_MS });
+  await publish({ content: JSON.stringify({ slides: content.slides, questions: content.questions, oral: content.oral || [] }), phase: 'slides', idx: 0, endsAt: Date.now() + LESSON_MS });
 }
 
 /* ---------- suara & teks Sensei ---------- */
@@ -376,19 +376,22 @@ async function loadContent(lv) {
     return null;
   };
   // dua permintaan berjalan bersamaan supaya lobi 10 detik cukup
-  const [slides, questions] = await Promise.all([
+  const p3 = `Variasi #${seed}. Buat 5 pertanyaan LISAN untuk level Pro (fokus: ${L.focus}). Murid menjawab dengan SUARA dalam bahasa Jepang. Format JSON: {"oral":[{"prompt":"kalimat Sensei dalam Bahasa Indonesia yang meminta murid mengucapkan sesuatu dalam bahasa Jepang, mis. Bacalah kanji 山, atau Ucapkan kata gunung dalam bahasa Jepang","answer":"jawaban benar dalam tulisan Jepang","read":"romaji jawaban","id":"arti Indonesia"}]}. Tepat 5 item, sederhana (satu kata/kanji atau frasa pendek).`;
+  const [slides, questions, oral] = await Promise.all([
     tryAI(p1, j => { const s = (j.slides || []).filter(x => x && x.title && Array.isArray(x.items) && x.items.length).slice(0, 4); return s.length ? s : null; }),
     tryAI(p2, j => {
       const q = (j.questions || []).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
         q: String(x.q), options: x.options.slice(0, 4).map(String), answer: Math.min(Math.max(parseInt(x.answer) || 0, 0), Math.min(x.options.length, 4) - 1), explain: String(x.explain || '')
       })).slice(0, 10);
       return q.length >= 5 ? q : null;
-    })
+    }),
+    lv === 'pro' ? tryAI(p3, j => { const o = (j.oral || []).filter(x => x && x.prompt && x.answer).map(x => ({ prompt: String(x.prompt), answer: String(x.answer), read: String(x.read || ''), id: String(x.id || '') })).slice(0, 5); return o.length >= 3 ? o : null; }) : Promise.resolve([])
   ]);
   const fb = FALLBACK[lv];
   return {
     slides: slides || fb.slides,
     questions: questions || fb.questions.map(shuffleQ),
+    oral: lv === 'pro' ? (oral || (slides || fb.slides).flatMap(s => s.items).slice(0, 5).map(it => ({ prompt: `Ucapkan dalam bahasa Jepang: "${it.id}"`, answer: it.jp, read: it.read || '', id: it.id || '' }))) : [],
     offline: (!slides || !questions) ? (lastErr || 'tidak diketahui') : ''
   };
 }
@@ -466,6 +469,11 @@ async function showQuiz() {
   S.ans = new Array(qs.length).fill(-1);
   S.speakTok++;
   try { speechSynthesis.cancel(); } catch { }
+  const my0 = S;
+  if (S.level === 'pro' && S.content.oral?.length) {
+    if (me.active) { await runOral(); if (S !== my0 || S.finished) return; }
+    else toast('Latihan lisan dengan suara khusus pelanggan premium.');
+  }
   const ex = mount(`
     <div class="s-head"><h2>Latihan Soal · ${qs.length} soal</h2><span class="pg" id="prog">0 / ${qs.length} terjawab</span></div>
     <div class="s-body">${qs.map((q, i) => `
@@ -490,10 +498,87 @@ async function showQuiz() {
   ex.querySelector('#sendBtn').onclick = () => finish(false);
 }
 
+/* ---------- latihan lisan (Pro): Sensei bertanya, kamu menjawab dengan suara ---------- */
+let orec = null;
+function stopO() { try { orec?.stop(); } catch { } orec = null; $('#omic')?.classList.remove('live'); }
+const normO = s => String(s || '').toLowerCase().replace(/[\s、。，,.!?！？・「」'"~〜ー\-]/g, '');
+async function gradeOral(o, text) {
+  const t = normO(text);
+  const keys = [o.answer, o.read, ...String(o.read || '').split(/[\/,;]/)].map(normO).filter(Boolean);
+  if (keys.some(a => a === t || (t.length >= 2 && (t.includes(a) || a.includes(t))))) return { ok: true, fb: 'Tepat sekali!' };
+  try {
+    const j = parseJ(await chat([
+      { role: 'system', content: 'Kamu penguji lisan bahasa Jepang. Balas HANYA JSON: {"ok":true/false,"fb":"1 kalimat Bahasa Indonesia"}. ok=true jika jawaban murid secara makna/bunyi sama dengan jawaban benar (abaikan beda kanji/kana/romaji dan salah ketik pengenalan suara).' },
+      { role: 'user', content: `Pertanyaan: ${o.prompt}\nJawaban benar: ${o.answer} (${o.read}) = ${o.id}\nJawaban murid (hasil pengenalan suara): ${text}` }
+    ], true, 'llama-3.1-8b-instant'));
+    if (j && typeof j.ok === 'boolean') return { ok: j.ok, fb: String(j.fb || (j.ok ? 'Benar!' : 'Kurang tepat.')) };
+  } catch { }
+  return { ok: false, fb: 'Kurang tepat.' };
+}
+async function runOral() {
+  const my = S, oral = S.content.oral.slice(0, 5);
+  S.oral = { ok: 0, total: oral.length };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const el = mount(`
+    <div class="s-head"><h2>Latihan Lisan · Pro</h2><span class="pg" id="op">1 / ${oral.length}</span></div>
+    <div class="s-body oral">
+      <div class="o-q" id="oq">…</div>
+      <button class="micbig" id="omic" type="button" title="Tekan untuk bicara"><i class="i i-mic"></i></button>
+      <p class="mut" id="ohint">${SR ? 'Sensei bertanya, lalu mikrofon menyala otomatis. Jawab dalam bahasa Jepang.' : 'Browser ini tidak mendukung suara. Ketik jawabanmu (Chrome disarankan).'}</p>
+      <div class="o-said" id="osaid"></div>
+      <form id="otype" class="otype"><input id="oin" placeholder="atau ketik jawaban (Jepang / romaji)" autocomplete="off"><button class="btn dark sm">Kirim</button></form>
+      <div id="ores" class="o-res"></div>
+    </div>
+    <div class="s-foot"><span class="hint">Pertanyaan dijawab satu per satu</span><button class="btn ghost sm" id="oskip" type="button">Lewati</button></div>`, false);
+  S.exEl = null;
+  const ask = () => new Promise(res => {
+    let done = false;
+    const fin = v => { if (done) return; done = true; stopO(); S.oralFin = null; res(v); };
+    S.oralFin = fin;
+    el.querySelector('#oskip').onclick = () => fin({ skip: true });
+    el.querySelector('#otype').onsubmit = e => { e.preventDefault(); const v = el.querySelector('#oin').value.trim(); if (v) fin({ text: v }); };
+    const start = () => {
+      if (!SR || orec || done) return;
+      const r = new SR(); orec = r; r.lang = 'ja-JP'; r.interimResults = false; r.maxAlternatives = 3;
+      r.onresult = e => { const t = e.results[0][0].transcript; el.querySelector('#osaid').textContent = 'Terdengar: ' + t; fin({ text: t, voice: true }); };
+      r.onerror = e => { orec = null; el.querySelector('#omic').classList.remove('live'); el.querySelector('#ohint').textContent = e.error === 'not-allowed' ? 'Izin mikrofon ditolak. Izinkan mikrofon di browser atau ketik jawabanmu.' : 'Tidak terdengar. Tekan mikrofon untuk mencoba lagi.'; };
+      r.onend = () => { orec = null; el.querySelector('#omic')?.classList.remove('live'); };
+      try { r.start(); el.querySelector('#omic').classList.add('live'); el.querySelector('#ohint').textContent = 'Mendengarkan… silakan bicara'; } catch { orec = null; }
+    };
+    el.querySelector('#omic').onclick = () => { if (orec) stopO(); else start(); };
+    S.oralStart = start;
+  });
+  for (let i = 0; i < oral.length; i++) {
+    if (S !== my || S.finished) return;
+    const o = oral[i];
+    el.querySelector('#op').textContent = `${i + 1} / ${oral.length}`;
+    el.querySelector('#oq').textContent = o.prompt;
+    el.querySelector('#ores').innerHTML = ''; el.querySelector('#osaid').textContent = ''; el.querySelector('#oin').value = '';
+    const p = ask();
+    await say(`Pertanyaan ${i + 1}. ${o.prompt}`, 'id-ID', false);
+    if (S !== my || S.finished) return;
+    S.oralStart?.();
+    const a = await p;
+    if (S !== my || S.finished) return;
+    let g;
+    if (a.skip || !a.text) g = { ok: false, fb: 'Dilewati.' };
+    else { el.querySelector('#ohint').textContent = 'Sensei sedang menilai…'; g = await gradeOral(o, a.text); }
+    if (S !== my || S.finished) return;
+    if (g.ok) S.oral.ok++;
+    el.querySelector('#ores').innerHTML = `<div class="rv ${g.ok ? 'ok' : 'bad'}"><b>${g.ok ? 'Benar' : 'Belum tepat'}</b><small>${esc(g.fb)}</small><small>Jawaban: <b>${esc(o.answer)}</b> ${o.read ? `(${esc(o.read)})` : ''} ${o.id ? '· ' + esc(o.id) : ''}</small></div>`;
+    el.querySelector('#ohint').textContent = '';
+    speakJP(o.answer);
+    await sleep(2600);
+  }
+  if (S !== my || S.finished) return;
+  await say(`Latihan lisan selesai. Skormu ${S.oral.ok} dari ${S.oral.total}. Sekarang soal tertulis.`, 'id-ID', false);
+}
+
 /* ---------- hasil koreksi ---------- */
 async function finish(forced) {
   if (!S || S.finished || !S.content) return;
   S.finished = true; S.speakTok++;
+  try { orec?.stop(); } catch { } S.oralFin?.({ skip: true });
   const my = S, alive = () => S === my && my.alive;
   try { speechSynthesis.cancel(); } catch { }
   const qs = S.content.questions;
@@ -503,13 +588,13 @@ async function finish(forced) {
   if (!alive()) return;
   const score = qs.reduce((n, q, i) => n + (ans[i] === q.answer ? 1 : 0), 0);
   S.score = score;
-  if (S.room) setDoc(memRef(), { name: myName(), score, total: qs.length, done: true, seen: Date.now() }, { merge: true }).catch(() => { });
+  if (S.room) setDoc(memRef(), { name: myName(), score, total: qs.length, done: true, seen: Date.now(), oral: S.oral ? S.oral.ok : null }, { merge: true }).catch(() => { });
   say(forced && !ans.some(a => a >= 0) ? `Waktu ${LESSON_MINUTES} menit sudah habis.` : 'Baik, Sensei koreksi jawabanmu sekarang.', 'id-ID', false);
   const res = mount(`
     <div class="s-head"><h2>Hasil Koreksi</h2><span class="pg">${esc(myName())}${forced ? ' · waktu habis' : ''}</span></div>
     <div class="s-body">
       <div class="score"><div class="big">${score}/${qs.length}</div>
-        <div><b style="font:800 20px var(--serif)">${score >= qs.length * .8 ? 'Sugoi! Luar biasa!' : score >= qs.length * .5 ? 'Bagus, terus berlatih!' : 'Ganbatte! Jangan menyerah!'}</b><br><span id="fb" style="color:#5d564a;font-size:14px">${esc(botName())} sedang menulis catatan…</span></div></div>
+        <div><b style="font:800 20px var(--serif)">${score >= qs.length * .8 ? 'Sugoi! Luar biasa!' : score >= qs.length * .5 ? 'Bagus, terus berlatih!' : 'Ganbatte! Jangan menyerah!'}</b><br>${S.oral ? `<small style="color:#5d564a">Latihan lisan: ${S.oral.ok}/${S.oral.total}</small><br>` : ''}<span id="fb" style="color:#5d564a;font-size:14px">${esc(botName())} sedang menulis catatan…</span></div></div>
       <div id="board"></div>
       ${qs.map((q, i) => {
         const ok = ans[i] === q.answer;

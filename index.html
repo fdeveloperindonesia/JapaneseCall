@@ -79,7 +79,7 @@
       <ol class="levels" id="levels">
         <li><button class="lv on" data-level="pemula"><span class="k">あ</span><span><b>Pemula</b><span class="d">Dari nol: hiragana, salam, perkenalan, angka.</span></span><span class="rad"></span></button></li>
         <li><button class="lv" data-level="standar"><span class="k">話</span><span><b>Standar</b><span class="d">Kaiwa (percakapan) dan kosakata sehari-hari.</span></span><span class="rad"></span></button></li>
-        <li><button class="lv" data-level="pro"><span class="k">漢</span><span><b>Pro</b><span class="d">Kanji lengkap dengan bacaan dan contoh kalimat.</span><em id="proLock" class="lock" style="font-style:normal">Khusus premium</em></span><span class="rad"></span></button></li>
+        <li><button class="lv" data-level="pro"><span class="k">漢</span><span><b>Pro</b><span class="d">Kanji dengan bacaan dan contoh, plus latihan lisan: Sensei bertanya, kamu menjawab dengan suara.</span><em id="proLock" class="lock" style="font-style:normal">Khusus premium</em></span><span class="rad"></span></button></li>
       </ol>
     </section>
 
@@ -88,7 +88,7 @@
       <div class="duo">
         <div>
           <h3><i class="i i-play"></i> Belajar sendiri</h3>
-          <p>Sensei bergabung 10 detik setelah kamu masuk. Satu sesi berlangsung 10 menit.</p>
+          <p>Pemula dan Standar gratis tanpa batas. Sensei bergabung 10 detik setelah kamu masuk, satu sesi 10 menit.</p>
           <button id="btnStart" class="btn primary big"><i class="i i-play"></i>Masuk kelas</button>
         </div>
         <div>
@@ -101,7 +101,7 @@
     </section>
 
     <div class="promo">
-      <div><h3><i class="i i-star"></i> Belajar tanpa batas</h3><p>Langganan untuk level Pro dan sesi tanpa batas setiap hari.</p></div>
+      <div><h3><i class="i i-star"></i> Level Pro</h3><p>Langganan untuk level Pro: kanji dan latihan lisan dengan suara.</p></div>
       <button id="btnSub2" class="btn primary"><i class="i i-star"></i>Lihat paket</button>
     </div>
     <p class="foot"><a href="admin.html">Halaman admin</a></p>
@@ -192,15 +192,15 @@
 
     <aside id="side" class="side hide">
       <div class="side-tabs">
-        <button id="tChat" class="on">Chat</button>
-        <button id="tPeople">Peserta (<span id="pCount">1</span>)</button>
+        <button id="tChat" class="on"><i class="i i-chat"></i>Chat</button>
+        <button id="tPeople"><i class="i i-users"></i>Peserta (<span id="pCount">1</span>)</button>
         <button id="sideClose" title="Tutup">✕</button>
       </div>
       <div id="chatPane" class="pane">
         <div id="chatLog" class="chat-log"></div>
         <form id="chatForm" class="chat-form">
           <input id="chatIn" placeholder="Tanya Sensei…" autocomplete="off">
-          <button class="btn primary sm">Kirim</button>
+          <button class="btn primary sm"><i class="i i-send"></i>Kirim</button>
         </form>
       </div>
       <div id="peoplePane" class="pane hide"><ul id="peopleList" class="people"></ul></div>
@@ -218,7 +218,7 @@
       <button class="tb" id="bChat"><svg class="ic"><use href="#i-chat"/></svg><span>Chat</span></button>
       <button class="tb" id="bReact"><svg class="ic"><use href="#i-smile"/></svg><span>Reaksi</span></button>
     </div>
-    <div class="bar-group"><button class="tb end" id="bEnd">Akhiri</button></div>
+    <div class="bar-group"><button class="tb end" id="bEnd"><i class="i i-end"></i>Akhiri</button></div>
   </div>
 </section>
 
@@ -228,7 +228,7 @@
     <button class="x" id="subClose">✕</button>
     <h2>Langganan JapaneseCall</h2>
     <div id="subStep1">
-      <p class="mut">Buka level Pro (kanji) dan belajar tanpa batas harian.</p>
+      <p class="mut">Buka level Pro: kanji dan latihan lisan, Sensei bertanya dan kamu menjawab dengan suara. Pemula dan Standar tetap gratis.</p>
       <div class="plans">
         <button class="plan" data-plan="monthly"><b>Bulanan</b><strong id="pMonthly">—</strong><span>30 hari</span></button>
         <button class="plan best" data-plan="yearly"><em>Hemat</em><b>Tahunan</b><strong id="pYearly">—</strong><span>365 hari</span></button>

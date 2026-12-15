@@ -332,3 +332,73 @@ h2 .i,h3 .i{color:var(--shu);margin-right:2px}
 @media(max-width:1000px){.vert{display:none}.auth-art{padding-right:24px}}
 #btnSub::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:6px;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'/%3E%3C/svg%3E")}
 #btnAuth::before{content:"";display:inline-block;width:1.1em;height:1.1em;margin-right:8px;vertical-align:-.2em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h5v16h-5M4 12h11M11 8l4 4-4 4'/%3E%3C/svg%3E")}
+.i-chat{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%205h16v11H9l-5%204z%22/%3E%3C/svg%3E")}
+.i-end{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2014c5-5%2013-5%2018%200l-2%203-4-1.5V13a9%209%200%200%200-6%200v2.5L5%2017z%22/%3E%3C/svg%3E")}
+.i-send{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012l16-8-6%2016-3-7z%22/%3E%3C/svg%3E")}
+.i-cap{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209l9-5%209%205-9%205z%22/%3E%3Cpath%20d%3D%22M7%2011.5V16c3%202%207%202%2010%200v-4.5%22/%3E%3C/svg%3E")}
+
+/* ---------- tata letak kelas: panggung lebar di kiri, Sensei & kamu di kanan ---------- */
+.z-main{flex-direction:row;padding:10px;gap:10px}
+.stage{flex:1;min-width:0}
+.strip{flex-direction:column;width:232px;height:auto;overflow-y:auto;overflow-x:hidden;flex:none}
+.strip .tile{width:100%;height:auto;aspect-ratio:4/3;flex:none}
+.strip .tile.other{aspect-ratio:16/10}
+.slide{inset:14px 16px 40px 16px}
+.s-head{padding:18px 30px 14px}
+.s-body{padding:22px 30px}
+.items{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.it{padding:18px 18px}
+.it .jp{font-size:clamp(28px,2.6vw,40px);overflow-wrap:anywhere}
+.it .rd{font-size:14px}.it .id{font-size:16px}
+.q .qt{font-size:19px}.opt{padding:11px 14px;font-size:16px}
+.s-foot{padding:12px 24px}
+.caption{bottom:6px}
+/* bar atas & bawah */
+.z-top{padding:10px 20px}
+.z-left{font:800 18px var(--serif);gap:12px}
+.z-left .logo{width:32px;height:32px;font-size:19px}
+.z-bar{padding:10px 20px}
+.tb .ic{width:24px;height:24px}
+.tb.end{gap:8px}
+.side-tabs .i{margin-right:6px;width:1.2em;height:1.2em}
+.side-tabs button{display:flex;align-items:center;justify-content:center}
+.chat-form .btn .i{margin-right:2px}
+@media(max-width:860px){
+  .z-main{flex-direction:column}
+  .strip{flex-direction:row;width:auto;height:96px;overflow-x:auto;overflow-y:hidden}
+  .strip .tile{width:140px;height:100%;aspect-ratio:auto}
+  .slide{inset:8px 8px 38px 8px}
+}
+.i-mic{--m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203a3%203%200%200%200-3%203v6a3%203%200%200%200%206%200V6a3%203%200%200%200-3-3z%22/%3E%3Cpath%20d%3D%22M5%2011a7%207%200%200%200%2014%200M12%2018v3%22/%3E%3C/svg%3E")}
+
+/* ---------- tata letak kelas: Sensei & kamu (atas-bawah) di KIRI, layar slide besar di KANAN ---------- */
+.z-main{flex-direction:row-reverse;min-height:0}
+.z-body{min-height:0}
+.strip{flex-direction:column;width:224px;height:auto;overflow-y:auto;overflow-x:hidden;flex:none}
+.strip .tile{width:100%;height:auto;aspect-ratio:4/3;flex:none}
+.stage{flex:1;min-width:0;min-height:0;height:100%}
+.slide{inset:12px 14px 58px 14px}
+.s-body{min-height:0}
+.items{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.it .jp{font-size:clamp(26px,2.3vw,38px)}
+.caption{bottom:8px;max-width:92%}
+
+/* latihan lisan */
+.oral{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:26px}
+.o-q{font:800 clamp(20px,2.4vw,30px)/1.35 var(--serif);max-width:26em}
+.micbig{width:92px;height:92px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:.15s;box-shadow:0 0 0 0 #c2321d55}
+.micbig .i{width:38px;height:38px}
+.micbig:hover{background:#000}
+.micbig.live{background:var(--shu);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #c2321d77}100%{box-shadow:0 0 0 22px #c2321d00}}
+.o-said{min-height:22px;font:600 17px var(--serif);color:var(--shu)}
+.otype{display:flex;gap:8px;width:min(440px,100%)}
+.otype input{margin:0;padding:8px 10px;border:1.5px solid var(--line);background:var(--card);font-size:15px}
+.otype input:focus{border-color:var(--ink)}
+.o-res{width:min(520px,100%);text-align:left}
+@media(max-width:860px){
+  .z-main{flex-direction:column}
+  .strip{flex-direction:row;width:auto;height:96px;overflow-x:auto;overflow-y:hidden}
+  .strip .tile{width:140px;height:100%;aspect-ratio:auto}
+  .slide{inset:8px 8px 54px 8px}
+}

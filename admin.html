@@ -34,12 +34,11 @@
 
     <div class="card">
       <h2><i class="i i-coin"></i> Harga &amp; pembayaran</h2>
-      <p class="sub">Nominal paket, nomor GoPay penjual, dan jatah sesi gratis per hari.</p>
+      <p class="sub">Nominal paket Pro dan nomor GoPay penjual. Pemula dan Standar gratis tanpa batas.</p>
       <div class="grid">
         <label class="fld">Harga bulanan (Rp)<input id="pm" type="number" min="1000"></label>
         <label class="fld">Harga tahunan (Rp)<input id="py" type="number" min="1000"></label>
         <label class="fld">Nomor GoPay penjual<input id="gp"></label>
-        <label class="fld">Jatah sesi gratis / hari<input id="fd" type="number" min="1"></label>
       </div>
       <div style="margin-top:18px"><button id="saveSet" class="btn primary">Simpan harga &amp; pembayaran</button></div>
     </div>
@@ -122,7 +121,7 @@ async function load(){
   // 1) pengaturan
   try{
     const set=await getConfig();
-    $('#pm').value=set.prices.monthly;$('#py').value=set.prices.yearly;$('#gp').value=set.gopay;$('#fd').value=set.freeDaily;
+    $('#pm').value=set.prices.monthly;$('#py').value=set.prices.yearly;$('#gp').value=set.gopay;
     fillBot(set.bot);
   }catch(e){toast('Gagal memuat pengaturan: '+e.message)}
   // 2) permintaan & pelanggan (dipisah supaya satu gagal tidak mematikan yang lain)
@@ -172,8 +171,7 @@ $('#saveSet').onclick=async()=>{
   try{
     await setDoc(doc(db,'settings','main'),{
       prices:{monthly:Math.round(Number($('#pm').value))||DEFAULTS.prices.monthly, yearly:Math.round(Number($('#py').value))||DEFAULTS.prices.yearly},
-      gopay:$('#gp').value.trim()||DEFAULTS.gopay,
-      freeDaily:Number($('#fd').value)>0?Math.round(Number($('#fd').value)):FREE_PER_DAY
+      gopay:$('#gp').value.trim()||DEFAULTS.gopay
     },{merge:true});
     toast('Harga & pembayaran tersimpan');
   }catch(e){toast('Gagal menyimpan: '+e.message)}

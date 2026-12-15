@@ -36,18 +36,10 @@ export async function getMe(uid) {
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 
-export async function startSession(uid, level, active, freeDaily) {
-  if (active) return { ok: true, active: true };
-  if (level === 'pro') return { ok: false, reason: 'pro' };
-  const ref = doc(db, 'usage', uid);
-  try {
-    const s = await getDoc(ref);
-    const day = today();
-    const n = s.exists() && s.data().day === day ? (s.data().n || 0) : 0;
-    if (n >= freeDaily) return { ok: false, reason: 'limit', freeDaily };
-    await setDoc(ref, { day, n: n + 1 });
-  } catch { /* Firestore belum disiapkan: tetap izinkan belajar */ }
-  return { ok: true, active: false };
+// Pemula & Standar gratis tanpa batas. Hanya level Pro yang butuh langganan.
+export async function startSession(uid, level, active) {
+  if (level === 'pro' && !active) return { ok: false, reason: 'pro' };
+  return { ok: true, active: !!active };
 }
 
 export async function subscribe({ uid, email, name, plan }) {
