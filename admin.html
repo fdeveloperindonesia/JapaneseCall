@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — JapaneseCall</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{padding:0}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+  .card h2{font-size:18px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:13px;color:var(--mut);font-weight:600}
+  input{width:100%;margin-top:5px;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:#141416;outline:none}
+  input:focus{border-color:var(--blue2)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .st{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+  .st.pending{background:#f5a52430;color:#ffd08a}.st.approved{background:#2bb67330;color:#7ee2b4}.st.rejected{background:#e0282830;color:#ff9a9a}
+  .row2{display:flex;gap:8px;flex-wrap:wrap}
+  .login{max-width:380px;margin:12vh auto}
+  .tbl{overflow:auto}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="wrap">
+  <div class="topbar" style="position:static;border-radius:16px;margin-bottom:18px;border:1px solid var(--line)">
+    <div class="brand"><span class="logo">J</span> JapaneseCall · Admin</div>
+    <div class="top-actions"><a class="btn ghost sm" href="/">← Ke aplikasi</a><button id="out" class="btn ghost sm hide">Keluar</button></div>
+  </div>
+
+  <div id="loginBox" class="card login">
+    <h2>🔐 Login admin</h2>
+    <form id="lf"><label>Password admin<input id="pw" type="password" autofocus></label>
+      <p id="le" class="err" style="margin-top:8px"></p>
+      <button class="btn primary wide">Masuk</button></form>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h2>💰 Harga &amp; nomor GoPay</h2>
+      <div class="grid">
+        <label>Harga bulanan (Rp)<input id="pm" type="number" min="1000"></label>
+        <label>Harga tahunan (Rp)<input id="py" type="number" min="1000"></label>
+        <label>Nomor GoPay penerima<input id="gp"></label>
+        <label>Jatah sesi gratis / hari<input id="fd" type="number" min="1"></label>
+      </div>
+      <div style="margin-top:14px"><button id="saveSet" class="btn primary">Simpan pengaturan</button></div>
+    </div>
+
+    <div class="card">
+      <h2>📥 Permintaan langganan</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Waktu</th><th>Nama / Email</th><th>Paket</th><th>Nominal transfer</th><th>Status</th><th></th></tr></thead>
+        <tbody id="reqs"></tbody></table></div>
+      <p id="noReq" class="mut hide" style="padding:12px 0">Belum ada permintaan.</p>
+    </div>
+
+    <div class="card">
+      <h2>⭐ Pelanggan aktif</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Nama</th><th>Email</th><th>Paket</th><th>Berlaku sampai</th></tr></thead>
+        <tbody id="subs"></tbody></table></div>
+      <p id="noSub" class="mut hide" style="padding:12px 0">Belum ada pelanggan.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged,
+  doc, setDoc, updateDoc, collection, getDocs } from './firebase.js';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, DEFAULTS, FREE_PER_DAY } from './config.js';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+const fmt=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3500)}
+function lock(){$('#loginBox').classList.remove('hide');$('#panel').classList.add('hide');$('#out').classList.add('hide')}
+let reqCache=[];
+async function load(){
+  try{
+    $('#loginBox').classList.add('hide');$('#panel').classList.remove('hide');$('#out').classList.remove('hide');
+    const set=await (await import('./backend.js')).getConfig();
+    $('#pm').value=set.prices.monthly;$('#py').value=set.prices.yearly;$('#gp').value=set.gopay;$('#fd').value=set.freeDaily;
+    const rs=await getDocs(collection(db,'requests'));
+    reqCache=rs.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.createdAt-a.createdAt);
+    $('#reqs').innerHTML=reqCache.map(r=>`<tr>
+      <td>${fmt(r.createdAt)}</td><td><b>${esc(r.name||'-')}</b><br><span class="mut">${esc(r.email)}</span></td>
+      <td>${r.plan==='yearly'?'Tahunan':'Bulanan'}</td><td><b>${rp(r.amount)}</b></td>
+      <td><span class="st ${r.status}">${r.status}</span></td>
+      <td>${r.status==='pending'?`<div class="row2"><button class="btn primary sm" data-a="approved" data-id="${r.id}">Setujui</button><button class="btn ghost sm" data-a="rejected" data-id="${r.id}">Tolak</button></div>`:''}</td></tr>`).join('');
+    $('#noReq').classList.toggle('hide',reqCache.length>0);
+    const ss=await getDocs(collection(db,'subs'));
+    const subs=ss.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>b.until-a.until);
+    $('#subs').innerHTML=subs.map(s=>`<tr><td>${esc(s.name||'-')}</td><td>${esc(s.email||'')}</td><td>${s.plan==='yearly'?'Tahunan':'Bulanan'}</td><td>${new Date(s.until).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}${s.until<Date.now()?' <span class="st rejected">habis</span>':''}</td></tr>`).join('');
+    $('#noSub').classList.toggle('hide',subs.length>0);
+  }catch(e){toast('Gagal memuat: '+e.message+' — pastikan Firestore sudah dibuat & rules dipasang.')}
+}
+$('#lf').onsubmit=async e=>{
+  e.preventDefault();$('#le').textContent='';
+  const pw=$('#pw').value;
+  try{
+    try{ await signInWithEmailAndPassword(auth,ADMIN_EMAIL,pw); }
+    catch(err){
+      if(pw===ADMIN_PASSWORD && (err.code==='auth/invalid-credential'||err.code==='auth/user-not-found')){
+        await createUserWithEmailAndPassword(auth,ADMIN_EMAIL,pw); // pertama kali: buat akun admin
+      } else throw err;
+    }
+    $('#pw').value='';
+  }catch(err){
+    $('#le').textContent = err.code==='auth/operation-not-allowed' ? 'Aktifkan Email/Password di Firebase Console (Authentication).'
+      : err.code==='auth/unauthorized-domain' ? 'Tambahkan domain ini di Firebase Console → Authentication → Settings → Authorized domains.'
+      : 'Password salah.';
+  }
+};
+onAuthStateChanged(auth,u=>{ if(u&&u.email===ADMIN_EMAIL) load(); else lock(); });
+$('#out').onclick=()=>signOut(auth);
+$('#saveSet').onclick=async()=>{
+  try{
+    await setDoc(doc(db,'settings','main'),{
+      prices:{monthly:Math.round(Number($('#pm').value))||DEFAULTS.prices.monthly, yearly:Math.round(Number($('#py').value))||DEFAULTS.prices.yearly},
+      gopay:$('#gp').value.trim()||DEFAULTS.gopay,
+      freeDaily:Number($('#fd').value)>0?Number($('#fd').value):FREE_PER_DAY
+    });
+    toast('Pengaturan tersimpan');
+  }catch(e){toast(e.message)}
+};
+$('#reqs').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const r=reqCache.find(x=>x.id===b.dataset.id);if(!r)return;
+  try{
+    if(b.dataset.a==='approved'){
+      const subs=await getDocs(collection(db,'subs'));
+      const cur=subs.docs.find(d=>d.id===r.uid)?.data()?.until||0;
+      const days=r.plan==='yearly'?365:30;
+      await setDoc(doc(db,'subs',r.uid),{until:Math.max(Date.now(),cur)+days*86400000,email:r.email,name:r.name,plan:r.plan});
+    }
+    await updateDoc(doc(db,'requests',r.id),{status:b.dataset.a,decidedAt:Date.now()});
+    toast(b.dataset.a==='approved'?'Langganan diaktifkan':'Permintaan ditolak');load();
+  }catch(err){toast(err.message)}
+};
+</script>
+</body>
+</html>

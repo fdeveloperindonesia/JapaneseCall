@@ -1,31 +1,22 @@
-# JapaneseCall
+# JapaneseCall (versi statis untuk GitHub Pages)
 
-Kelas bahasa Jepang bergaya video call (Zoom) dengan **Sensei AI**.
+Kelas bahasa Jepang bergaya Zoom dengan Sensei AI. Tanpa server: login & data memakai Firebase (Auth + Firestore), AI memakai Groq langsung dari browser.
 
-- Login Firebase (email/password + Google) dengan **username** agar Sensei memanggil namamu
-- Level: **Pemula** (dari 0), **Standar** (kaiwa + kosakata), **Pro** (kanji, khusus Premium)
-- Gabung kelas → 10 detik kemudian Sensei bergabung → slide materi → *"Latihan soal akan muncul di layarmu"* → tangan menarik slide 10 soal → tangan mendorong slide → Sensei mengoreksi
-- Langganan dibayar ke GoPay; harga, nomor GoPay, dan persetujuan diatur di `/admin.html`
-- API key Groq hanya di server (`.env`), tidak pernah dikirim ke browser
-
-## Menjalankan
-
-```bash
-npm install
-cp .env.example .env      # lalu isi GROQ_API_KEY dan ADMIN_PASSWORD
-npm start
-```
-
-Buka http://localhost:3000 — admin di http://localhost:3000/admin.html
+## Pasang di GitHub Pages
+1. Upload **semua isi** zip ini ke root repo (`index.html` harus ada di paling atas repo, bukan di dalam folder).
+2. Repo → Settings → Pages → Source: `Deploy from a branch` → branch `main`, folder `/ (root)`.
 
 ## Setup Firebase (sekali saja)
-
-Di Firebase Console → proyek `f-education-139c4`:
+Firebase Console → proyek `f-education-139c4`:
 1. **Authentication → Sign-in method**: aktifkan *Email/Password* dan *Google*.
-2. **Authentication → Settings → Authorized domains**: tambahkan domain tempat web ini di-host (`localhost` sudah ada).
+2. **Authentication → Settings → Authorized domains**: tambahkan `fdeveloperindonesia.github.io`.
+3. **Firestore Database → Create database** (production mode, lokasi bebas), lalu tab **Rules** → tempel isi `firestore.rules` → Publish.
+4. Buka `/admin.html` dan login dengan password `admin2026` **secepatnya** — login pertama membuat akun admin (`admin@japanesecall.app`).
 
-## Deploy
+## Halaman
+- `/` — login, dashboard, kelas Sensei
+- `/admin.html` — atur harga, nomor GoPay, jatah gratis, dan setujui langganan
 
-Aplikasi ini butuh server Node.js (bukan GitHub Pages). Cocok di Render, Railway, Fly.io, atau VPS.
-Set environment variable `GROQ_API_KEY`, `ADMIN_PASSWORD`, `GROQ_MODEL`, `FREE_SESSIONS_PER_DAY` di dashboard hosting.
-Data langganan tersimpan di `data/db.json` — gunakan persistent disk di hosting.
+## Catatan keamanan
+- Key Groq ada di `config.js` sehingga terlihat publik. Kalau disalahgunakan/di-revoke, buat key baru, atau pindahkan pemanggilan Groq ke proxy (mis. Cloudflare Worker).
+- Jatah sesi gratis dicek di sisi browser, jadi bisa diakali oleh pengguna yang paham teknis. Hak langganan/admin dilindungi Firestore Rules.
